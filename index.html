@@ -1,0 +1,1685 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ARGUS — Visual Social Translator</title>
+<style>
+:root{
+  --bg:#030608;
+  --bg2:#071015;
+  --panel:rgba(8,14,19,.86);
+  --panel-solid:#0a1117;
+  --panel2:#0c151d;
+  --line:rgba(137,179,197,.14);
+  --line-strong:rgba(104,232,218,.34);
+  --text:#f5fbff;
+  --muted:#7f95a1;
+  --dim:#526773;
+  --accent:#6ff5dc;
+  --accent2:#54bfe8;
+  --blue:#a5dcff;
+  --warn:#ffc86b;
+  --bad:#ff808e;
+  --success:#70f2b4;
+  --shadow:0 24px 70px rgba(0,0,0,.34);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);scrollbar-color:#20333d #05090c}
+body{
+  margin:0;min-height:100vh;color:var(--text);overflow-x:hidden;
+  font-family:Inter,ui-sans-serif,"Segoe UI",Arial,sans-serif;
+  background:
+    radial-gradient(circle at 15% -5%,rgba(46,224,201,.11),transparent 31%),
+    radial-gradient(circle at 94% 8%,rgba(68,145,232,.09),transparent 29%),
+    linear-gradient(180deg,#04080b 0%,#061016 48%,#030608 100%);
+}
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;opacity:.28;
+  background-image:linear-gradient(rgba(255,255,255,.015) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.012) 1px,transparent 1px);
+  background-size:64px 64px;
+  mask-image:linear-gradient(to bottom,black,transparent 88%);
+}
+button,select{font:inherit}
+button:focus-visible,select:focus-visible{outline:2px solid rgba(111,245,220,.55);outline-offset:2px}
+
+/* ---------- BOOT ---------- */
+.boot{
+  position:fixed;inset:0;z-index:1000;display:grid;place-items:center;overflow:hidden;
+  background:#020405;transition:opacity .75s ease,visibility .75s ease;
+}
+.boot.done{opacity:0;visibility:hidden}
+.boot::before{
+  content:"";position:absolute;width:70vmax;height:70vmax;border-radius:50%;
+  background:radial-gradient(circle,rgba(78,244,219,.10) 0%,rgba(26,121,133,.045) 24%,transparent 62%);
+  animation:bootAura 3.2s ease-in-out infinite;
+}
+.boot::after{
+  content:"";position:absolute;inset:-35%;
+  background:linear-gradient(100deg,transparent 42%,rgba(139,255,240,.08) 49%,rgba(255,255,255,.16) 50%,rgba(139,255,240,.08) 51%,transparent 58%);
+  transform:translateX(-70%);animation:bootSweep 2.1s cubic-bezier(.65,0,.25,1) .35s forwards;
+}
+.boot-core{position:relative;z-index:2;width:min(720px,88vw);text-align:center}
+.boot-mark{position:relative;width:182px;height:94px;margin:0 auto 30px;filter:drop-shadow(0 0 28px rgba(111,245,220,.20));animation:bootMark 1.35s cubic-bezier(.16,1,.3,1) both}
+.boot-mark::before,.boot-mark::after{content:"";position:absolute;left:50%;width:150px;height:74px;border:2px solid var(--accent);border-radius:50%;transform:translateX(-50%)}
+.boot-mark::before{top:8px;clip-path:inset(0 0 50% 0);transform:translateX(-50%) rotate(1deg)}
+.boot-mark::after{bottom:8px;clip-path:inset(50% 0 0 0);transform:translateX(-50%) rotate(-1deg)}
+.boot-iris{position:absolute;left:50%;top:50%;width:24px;height:24px;border-radius:50%;transform:translate(-50%,-50%);background:var(--text);box-shadow:0 0 0 8px rgba(111,245,220,.07),0 0 28px rgba(111,245,220,.52)}
+.boot-iris::after{content:"";position:absolute;inset:7px;border-radius:50%;background:var(--accent)}
+.boot-title{font-weight:900;font-size:clamp(58px,7vw,94px);line-height:.9;letter-spacing:.28em;margin-right:-.28em;animation:bootTitle .9s cubic-bezier(.16,1,.3,1) .22s both}
+.boot-kicker{margin-top:17px;color:var(--accent);font-size:11px;font-weight:800;letter-spacing:.34em;text-transform:uppercase;animation:fadeUp .8s ease .65s both}
+.boot-status{margin:42px auto 0;width:min(430px,72vw);animation:fadeUp .8s ease .8s both}
+.boot-status-row{display:flex;justify-content:space-between;gap:18px;color:#8297a2;font-size:10px;letter-spacing:.18em;text-transform:uppercase;margin-bottom:10px}
+.boot-status-row b{color:#d8f8f2;font-size:10px}
+.boot-track{height:2px;background:#122129;overflow:hidden;position:relative}
+.boot-track i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent2),var(--accent),#efffff);box-shadow:0 0 16px rgba(111,245,220,.6);transition:width .15s ease}
+.boot-nodes{display:flex;justify-content:center;gap:8px;margin-top:22px}
+.boot-nodes span{width:5px;height:5px;border-radius:50%;background:#1c323d;animation:nodePulse 1.15s ease-in-out infinite}
+.boot-nodes span:nth-child(2){animation-delay:.14s}.boot-nodes span:nth-child(3){animation-delay:.28s}.boot-nodes span:nth-child(4){animation-delay:.42s}
+@keyframes bootAura{50%{transform:scale(1.07);opacity:.72}}
+@keyframes bootSweep{to{transform:translateX(70%)}}
+@keyframes bootMark{0%{opacity:0;transform:scale(.72);filter:blur(12px)}60%{opacity:1}100%{transform:scale(1);filter:none}}
+@keyframes bootTitle{from{opacity:0;transform:scaleY(.82) translateY(18px);letter-spacing:.44em;filter:blur(7px)}to{opacity:1;transform:none;filter:none}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes nodePulse{0%,100%{background:#142630;box-shadow:none}50%{background:var(--accent);box-shadow:0 0 9px rgba(111,245,220,.7)}}
+
+/* ---------- APP SHELL ---------- */
+.app{max-width:1540px;margin:auto;padding:18px 22px 28px}
+.topbar{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:24px;margin-bottom:16px;padding:4px 2px}
+.brand{display:flex;align-items:center;gap:13px;min-width:max-content}
+.argus-mark{position:relative;width:48px;height:28px;filter:drop-shadow(0 0 10px rgba(111,245,220,.22))}
+.argus-mark::before,.argus-mark::after{content:"";position:absolute;left:50%;width:43px;height:23px;border:1.5px solid var(--accent);border-radius:50%;transform:translateX(-50%)}
+.argus-mark::before{top:1px;clip-path:inset(0 0 50% 0)}
+.argus-mark::after{bottom:1px;clip-path:inset(50% 0 0 0)}
+.argus-mark i{position:absolute;left:50%;top:50%;width:8px;height:8px;transform:translate(-50%,-50%);border-radius:50%;background:var(--accent);box-shadow:0 0 15px rgba(111,245,220,.75)}
+.brand-copy h1{margin:0;font-size:23px;letter-spacing:.24em;line-height:1;font-weight:900}
+.brand-copy p{margin:6px 0 0;color:var(--muted);font-size:9px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+.top-center{display:flex;justify-content:center;min-width:0}
+.system{
+  display:flex;align-items:center;gap:9px;padding:8px 12px;border:1px solid var(--line);background:rgba(7,14,19,.64);border-radius:999px;
+  color:var(--muted);font-size:9px;font-weight:700;letter-spacing:.10em;text-transform:uppercase;backdrop-filter:blur(14px)
+}
+.dot{width:7px;height:7px;border-radius:50%;background:#52626c;transition:.25s}
+.dot.on{background:var(--accent);box-shadow:0 0 14px rgba(111,245,220,.78)}
+.system::after{content:"SECURE LOCAL SESSION";padding-left:9px;border-left:1px solid var(--line);color:#4f6671;font-size:8px}
+.status-bank{display:flex;gap:7px;justify-content:flex-end}
+.mini-status{min-width:86px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:rgba(7,14,19,.56);backdrop-filter:blur(12px)}
+.mini-status span{display:block;color:#58707d;font-size:7px;font-weight:900;letter-spacing:.17em;text-transform:uppercase;margin-bottom:4px}
+.mini-status b{display:block;color:#98aab3;font-size:9px;letter-spacing:.09em}
+.mini-status.on{border-color:rgba(111,245,220,.22);background:rgba(9,27,28,.64)}
+.mini-status.on b{color:var(--accent)}
+
+.layout{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(300px,.65fr);gap:14px;align-items:stretch}
+.card{background:linear-gradient(180deg,rgba(12,20,27,.95),rgba(6,11,15,.95));border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:var(--shadow);position:relative}
+.card::before{content:"";position:absolute;inset:0 0 auto;height:1px;background:linear-gradient(90deg,transparent,rgba(153,255,240,.16),transparent);pointer-events:none;z-index:10}
+.primary-card{display:flex;flex-direction:column;min-width:0}
+
+/* ---------- VIEWER / HUD ---------- */
+.viewer{position:relative;aspect-ratio:16/9;min-height:510px;background:#020405;overflow:hidden;isolation:isolate}
+video,canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+video{transform:scaleX(-1);z-index:0;filter:saturate(.88) contrast(1.04) brightness(.92)}
+canvas{transform:scaleX(-1);pointer-events:none;z-index:4;filter:drop-shadow(0 0 5px rgba(111,245,220,.22))}
+.pre-camera{position:absolute;inset:0;z-index:1;display:grid;place-items:center;text-align:center;transition:opacity .65s ease,visibility .65s ease;background:radial-gradient(circle at 50% 46%,rgba(27,91,92,.13),transparent 34%)}
+body.is-live .pre-camera{opacity:0;visibility:hidden}
+.pre-core{width:min(520px,78%)}
+.pre-eye{position:relative;width:118px;height:62px;margin:0 auto 24px;opacity:.8}
+.pre-eye::before,.pre-eye::after{content:"";position:absolute;left:50%;width:105px;height:54px;border:1px solid rgba(111,245,220,.66);border-radius:50%;transform:translateX(-50%)}
+.pre-eye::before{top:2px;clip-path:inset(0 0 50% 0)}.pre-eye::after{bottom:2px;clip-path:inset(50% 0 0 0)}
+.pre-eye i{position:absolute;left:50%;top:50%;width:13px;height:13px;border-radius:50%;transform:translate(-50%,-50%);background:var(--accent);box-shadow:0 0 24px rgba(111,245,220,.5)}
+.pre-core h2{margin:0;font-size:16px;letter-spacing:.20em;text-transform:uppercase}
+.pre-core p{margin:10px auto 0;max-width:420px;color:#6d8490;font-size:11px;line-height:1.65}
+.pre-tech{display:flex;justify-content:center;gap:7px;flex-wrap:wrap;margin-top:21px}
+.pre-tech span{padding:6px 8px;border:1px solid rgba(111,245,220,.12);background:rgba(10,22,27,.48);border-radius:7px;color:#73909a;font-size:8px;font-weight:800;letter-spacing:.09em}
+.viewer-fx{position:absolute;inset:0;z-index:2;pointer-events:none}
+.viewer-fx::before{content:"";position:absolute;inset:0;background:linear-gradient(rgba(75,131,143,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(75,131,143,.045) 1px,transparent 1px);background-size:54px 54px;mask-image:linear-gradient(to bottom,rgba(0,0,0,.65),rgba(0,0,0,.1))}
+.viewer-fx::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 120px 34px rgba(0,0,0,.7);background:linear-gradient(to bottom,rgba(0,0,0,.24),transparent 20%,transparent 76%,rgba(0,0,0,.36))}
+.scanline{position:absolute;z-index:3;left:0;right:0;height:1px;top:-2%;background:linear-gradient(90deg,transparent 6%,rgba(111,245,220,.08),rgba(111,245,220,.55),rgba(111,245,220,.08),transparent 94%);box-shadow:0 0 14px rgba(111,245,220,.15);animation:scan 6.5s linear infinite;pointer-events:none;opacity:.55}
+@keyframes scan{to{top:102%}}
+.reticle{position:absolute;inset:54px;z-index:3;pointer-events:none;border:1px solid rgba(138,182,196,.08);clip-path:polygon(0 0,9% 0,9% 1px,1px 1px,1px 11%,0 11%,0 0,100% 0,100% 11%,calc(100% - 1px) 11%,calc(100% - 1px) 1px,91% 1px,91% 0,100% 0,100% 100%,91% 100%,91% calc(100% - 1px),calc(100% - 1px) calc(100% - 1px),calc(100% - 1px) 89%,100% 89%,100% 100%,0 100%,0 89%,1px 89%,1px calc(100% - 1px),9% calc(100% - 1px),9% 100%,0 100%)}
+.hud{position:absolute;left:18px;right:18px;top:17px;z-index:6;display:flex;justify-content:space-between;gap:12px;pointer-events:none}
+.hud-group{display:flex;gap:7px;flex-wrap:wrap}
+.pill{padding:7px 10px;border-radius:8px;background:rgba(4,9,12,.64);backdrop-filter:blur(14px);border:1px solid rgba(190,226,236,.10);font-size:8px;font-weight:900;letter-spacing:.13em;color:#b9c8cf;text-transform:uppercase;box-shadow:0 7px 24px rgba(0,0,0,.13)}
+.pill.live-pill{color:var(--accent);border-color:rgba(111,245,220,.18)}
+.pill.live-pill::before{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;margin-right:6px;vertical-align:1px;background:var(--accent);box-shadow:0 0 10px rgba(111,245,220,.65)}
+.corner-data{position:absolute;right:19px;top:61px;z-index:6;text-align:right;color:rgba(169,197,207,.58);font:700 7px/1.8 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.10em;text-transform:uppercase;pointer-events:none}
+.corner-data b{color:rgba(111,245,220,.76);font-weight:800}
+.mode-rail{position:absolute;left:18px;top:72px;z-index:6;display:flex;flex-direction:column;gap:6px;pointer-events:none}
+.mode-rail span{padding:5px 7px;border-left:2px solid #253740;background:rgba(5,10,13,.42);color:#617983;font-size:7px;font-weight:900;letter-spacing:.12em;text-transform:uppercase}
+.mode-rail span.active{border-left-color:var(--accent);color:#bdeee6;background:rgba(16,42,42,.38)}
+.cue{position:absolute;left:50%;bottom:19px;transform:translateX(-50%);width:min(86%,900px);z-index:7;text-align:left;padding:14px 18px 14px 20px;border-radius:14px;background:linear-gradient(90deg,rgba(4,11,14,.94),rgba(7,15,20,.88));backdrop-filter:blur(18px);border:1px solid rgba(111,245,220,.28);box-shadow:0 20px 50px rgba(0,0,0,.28),inset 3px 0 0 rgba(111,245,220,.62);transition:border-color .25s,transform .25s;overflow:hidden}
+.cue::before{content:"TRANSLATED CONTEXT";display:block;color:var(--accent);font-size:7px;font-weight:900;letter-spacing:.20em;margin-bottom:6px}
+.cue::after{content:"";position:absolute;top:0;bottom:0;width:110px;background:linear-gradient(90deg,transparent,rgba(111,245,220,.06),transparent);transform:skewX(-18deg);left:-160px;animation:cueSweep 4.2s ease-in-out infinite}
+@keyframes cueSweep{55%,100%{left:110%}}
+.cue.pulse{animation:cuePulse .42s ease}
+@keyframes cuePulse{50%{transform:translateX(-50%) scale(1.012);border-color:rgba(111,245,220,.58)}}
+.cue strong{display:block;font-size:18px;letter-spacing:.01em;line-height:1.2}
+.cue span{display:block;color:#8aa0aa;font-size:10px;margin-top:4px;line-height:1.5}
+
+/* ---------- CONTROLS ---------- */
+.controls{display:flex;align-items:center;gap:7px;padding:10px 12px;background:rgba(4,8,11,.72);border-top:1px solid var(--line);flex-wrap:wrap}
+.controls::before{content:"CONTROL DECK";font-size:7px;font-weight:900;letter-spacing:.19em;color:#4f6772;margin:0 7px 0 2px}
+button,select{border:1px solid #20313b;background:linear-gradient(180deg,#101b23,#0b131a);color:#d6e1e6;border-radius:9px;padding:9px 11px;font-weight:800;font-size:9px;letter-spacing:.04em;transition:transform .16s ease,border-color .16s ease,background .16s ease,filter .16s ease}
+button{cursor:pointer}
+button.primary{background:linear-gradient(135deg,#85ffe9,#58dac5);color:#03201b;border-color:transparent;box-shadow:0 5px 22px rgba(85,229,205,.12)}
+button:hover:not(:disabled){transform:translateY(-1px);border-color:#385464;filter:brightness(1.08)}
+button.primary:hover:not(:disabled){border-color:transparent}
+button.stop{border-color:rgba(255,128,142,.26);color:#ffb1ba;background:linear-gradient(180deg,rgba(53,20,26,.92),rgba(31,12,17,.92))}
+button.stop:hover:not(:disabled){border-color:rgba(255,128,142,.52);background:linear-gradient(180deg,rgba(70,24,32,.96),rgba(38,13,20,.96))}
+button:active:not(:disabled){transform:translateY(0)}
+button:disabled{opacity:.38;cursor:not-allowed}
+select{max-width:210px;color-scheme:dark;background-color:#0b131a;color:#eaf6f4}
+select option{background:#0b131a;color:#eaf6f4;font-weight:700}
+select option:checked{background:#18333a;color:#ffffff}
+select optgroup{background:#081016;color:#8df4df}
+.cue .local-line{display:block;margin-top:7px;padding-top:7px;border-top:1px solid rgba(111,245,220,.12);color:var(--accent);font-size:10px;font-weight:700;line-height:1.55;letter-spacing:.01em}
+
+/* ---------- SIDE INTELLIGENCE ---------- */
+.side{display:flex;flex-direction:column;gap:12px;min-width:0}
+.section{padding:15px 16px}
+.section-label{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px}
+.section h3,.section-label h3{margin:0;color:#8fa4ae;font-size:8px;letter-spacing:.18em;text-transform:uppercase;font-weight:900}
+.engine-badge{padding:5px 7px;border:1px solid rgba(111,245,220,.15);border-radius:6px;color:var(--accent);background:rgba(36,112,102,.08);font-size:7px;font-weight:900;letter-spacing:.12em}
+.current-wrap{display:grid;grid-template-columns:minmax(0,1fr) 78px;gap:12px;align-items:center}
+.current{font-size:25px;font-weight:850;line-height:1.04;min-height:52px;letter-spacing:-.025em;overflow-wrap:anywhere}
+.detail{color:#8399a4;font-size:10px;min-height:34px;margin-top:8px;line-height:1.55}
+.conf-ring{--confidence:0deg;width:70px;height:70px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--accent) var(--confidence),#14212a 0);position:relative;filter:drop-shadow(0 0 12px rgba(111,245,220,.07))}
+.conf-ring::before{content:"";position:absolute;inset:5px;border-radius:50%;background:#081016;border:1px solid rgba(255,255,255,.04)}
+.conf-ring b{position:relative;font-size:14px;z-index:1}.conf-ring span{position:absolute;z-index:1;bottom:16px;color:#5c737e;font-size:6px;font-weight:900;letter-spacing:.13em}
+.context-meta{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:14px}
+.meta{padding:9px 10px;border:1px solid var(--line);background:rgba(5,12,16,.62);border-radius:9px}
+.meta span{display:block;color:#536b77;font-size:6px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;margin-bottom:5px}.meta b{display:block;color:#9fb1ba;font-size:8px;letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta b.accent{color:var(--accent)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:8px;color:var(--muted);margin-top:12px}
+.bar{height:3px;margin-top:7px;background:#14212a;border-radius:999px;overflow:hidden}.bar i{display:block;width:0;height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent));box-shadow:0 0 10px rgba(111,245,220,.35);transition:width .16s linear}
+.voice{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding:9px 10px;border-radius:9px;border:1px solid var(--line);background:rgba(5,12,16,.58);font-size:8px;color:#627985}.voice b{color:var(--blue);letter-spacing:.08em}
+
+.log{display:flex;flex-direction:column;gap:8px;max-height:310px;overflow:auto;padding-right:2px;scrollbar-width:thin}
+.event{position:relative;padding:10px 10px 10px 15px;border:1px solid var(--line);background:linear-gradient(90deg,rgba(9,19,24,.9),rgba(6,12,16,.75));border-radius:10px;animation:eventIn .32s ease both}
+.event::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:2px;border-radius:2px;background:#304550}.event:first-child::before{background:var(--accent);box-shadow:0 0 8px rgba(111,245,220,.35)}
+.event b{font-size:9px;color:#dce7eb}.event p{margin:4px 0 0;color:#657c87;font-size:8px;line-height:1.45}
+@keyframes eventIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.empty{font-size:9px;color:#5d737e;padding:24px 10px;text-align:center;border:1px dashed rgba(122,162,177,.12);border-radius:10px}
+
+/* ---------- ADVANCED / TUNE ---------- */
+.drawer{display:none;border-top:1px solid var(--line);padding:12px;background:#060b0f}.drawer.show{display:block;animation:drawerIn .25s ease both}@keyframes drawerIn{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:none}}
+.diaggrid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.diag{padding:8px;border:1px solid var(--line);background:#091117;border-radius:8px}.diag span{display:block;color:#526a75;font-size:6px;font-weight:900;letter-spacing:.10em;text-transform:uppercase}.diag b{display:block;margin-top:5px;font-size:8px;color:#b4c7ce;word-break:break-word;font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+.note{font-size:8px;color:#5e747e;line-height:1.55;margin-top:9px}
+.tune{display:none;position:absolute;z-index:20;inset:0;background:rgba(2,6,8,.88);backdrop-filter:blur(15px);align-items:center;justify-content:center;padding:18px}.tune.show{display:flex}.tunebox{width:min(550px,92%);padding:24px;border-radius:19px;background:linear-gradient(180deg,#0b161d,#071016);border:1px solid rgba(111,245,220,.20);text-align:center;box-shadow:0 32px 90px rgba(0,0,0,.5)}.tunebox::before{content:"ARGUS ADAPTIVE CALIBRATION";display:block;margin-bottom:15px;color:var(--accent);font-size:7px;font-weight:900;letter-spacing:.20em}.tunebox h2{margin:0 0 8px;font-size:20px}.tunebox p{margin:0;color:#8198a3;font-size:10px;line-height:1.6}.count{font-size:44px;font-weight:900;margin:19px 0 8px;letter-spacing:-.03em}.tuneprogress{height:3px;background:#14222a;border-radius:999px;overflow:hidden;margin:14px 0}.tuneprogress i{display:block;width:0;height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent));box-shadow:0 0 11px rgba(111,245,220,.4)}.tuneactions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+
+.footerline{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-top:12px;padding:0 3px;color:#425862;font-size:7px;font-weight:800;letter-spacing:.11em;text-transform:uppercase}.footerline b{color:#5c7884;font-weight:800}
+
+@media(max-width:1120px){.topbar{grid-template-columns:auto 1fr}.status-bank{grid-column:1/-1;justify-content:flex-start}.top-center{justify-content:flex-end}.layout{grid-template-columns:1fr}.side{display:grid;grid-template-columns:1fr 1fr}.side .card:last-child{grid-column:1/-1}.diaggrid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:720px){.app{padding:10px}.topbar{display:flex;flex-direction:column;align-items:stretch;gap:10px}.top-center{justify-content:flex-start}.system::after{display:none}.status-bank{overflow:auto}.mini-status{min-width:82px}.viewer{min-height:420px;aspect-ratio:4/3}.reticle{inset:36px}.mode-rail,.corner-data{display:none}.cue{width:94%;bottom:12px;padding:12px 14px}.cue strong{font-size:15px}.side{display:block}.side .card{margin-bottom:10px}.diaggrid{grid-template-columns:1fr 1fr}.controls::before{width:100%;margin-bottom:2px}.footerline{display:block;line-height:1.8}}
+</style>
+</head>
+<body>
+<div id="bootOverlay" class="boot" aria-label="ARGUS system startup">
+  <div class="boot-core">
+    <div class="boot-mark"><i class="boot-iris"></i></div>
+    <div class="boot-title">ARGUS</div>
+    <div class="boot-kicker">Visual Social Translation System</div>
+    <div class="boot-status">
+      <div class="boot-status-row"><span id="bootSub">Initialising perception engine</span><b id="bootPercent">00%</b></div>
+      <div class="boot-track"><i id="bootProgress"></i></div>
+      <div class="boot-nodes"><span></span><span></span><span></span><span></span></div>
+    </div>
+  </div>
+</div>
+
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="argus-mark"><i></i></div>
+      <div class="brand-copy">
+        <h1>ARGUS</h1>
+        <p>Adaptive Real-time Guidance, Understanding &amp; Sight</p>
+      </div>
+    </div>
+
+    <div class="top-center">
+      <div class="system"><span id="dot" class="dot"></span><span id="sysText">Loading vision model…</span></div>
+    </div>
+
+    <div class="status-bank">
+      <div id="engineMiniWrap" class="mini-status"><span>Perception</span><b id="engineMini">BOOTING</b></div>
+      <div id="cameraMiniWrap" class="mini-status"><span>Camera</span><b id="cameraMini">STANDBY</b></div>
+      <div id="voiceMiniWrap" class="mini-status on"><span>Voice</span><b id="voiceMini">ENABLED</b></div>
+      <div id="langMiniWrap" class="mini-status on"><span>Language</span><b id="langMini">ENGLISH</b></div>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="card primary-card">
+      <div class="viewer">
+        <video id="video" autoplay muted playsinline></video>
+
+        <div id="preCamera" class="pre-camera">
+          <div class="pre-core">
+            <div class="pre-eye"><i></i></div>
+            <h2>Perception engine standing by</h2>
+            <p>Start the camera to translate visible gestures into concise, user-relevant social context.</p>
+            <div class="pre-tech"><span>21 HAND LANDMARKS</span><span>TEMPORAL MOTION</span><span>8-WAY DIRECTION</span><span>VOICE PRIORITY</span></div>
+          </div>
+        </div>
+
+        <div class="viewer-fx"></div>
+        <div class="scanline"></div>
+        <div class="reticle"></div>
+        <canvas id="canvas"></canvas>
+
+        <div class="hud">
+          <div class="hud-group">
+            <div class="pill live-pill">ARGUS PERCEPTION</div>
+            <div class="pill">SOCIAL CONTEXT</div>
+          </div>
+          <div class="hud-group">
+            <div class="pill" id="fps">0 FPS</div>
+            <div class="pill" id="stageHud">SCANNING</div>
+          </div>
+        </div>
+
+        <div class="mode-rail">
+          <span class="active">Gesture</span>
+          <span>Direction</span>
+          <span>Temporal</span>
+          <span>Priority</span>
+        </div>
+
+        <div class="corner-data">
+          SESSION <b>ARG-01</b><br>
+          STREAM <b>RGB / LIVE</b><br>
+          PRIVACY <b>NO IDENTITY</b>
+        </div>
+
+        <div class="cue" id="cameraCue">
+          <strong>Preparing ARGUS…</strong>
+          <span>Loading the hand perception model.</span>
+        </div>
+
+        <div id="tuneOverlay" class="tune">
+          <div class="tunebox">
+            <h2>Quick accuracy tune</h2>
+            <p id="tuneInstruction">ARGUS can adapt waving and pointing thresholds to this camera and your hand.</p>
+            <div id="tuneCount" class="count">READY</div>
+            <div class="tuneprogress"><i id="tuneBar"></i></div>
+            <div class="tuneactions">
+              <button id="beginTune" class="primary">Begin</button>
+              <button id="cancelTune">Cancel</button>
+            </div>
+            <div class="note">Optional. Default detection still works without tuning.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button id="start" class="primary" disabled>Start ARGUS</button>
+        <button id="stop" class="stop" disabled>Stop Camera</button>
+        <button id="voice">Voice ON</button>
+        <select id="camera" aria-label="Camera"><option value="">Default camera</option></select>
+        <select id="language" aria-label="Speech language" title="Interface language — voice is enabled for English and Hindi; all other languages remain text-only">
+          <option value="en-IN">English</option>
+          <option value="hi-IN">हिन्दी — Hindi</option>
+          <option value="kn-IN">ಕನ್ನಡ — Kannada</option>
+          <option value="ta-IN">தமிழ் — Tamil</option>
+          <option value="te-IN">తెలుగు — Telugu</option>
+          <option value="ml-IN">മലയാളം — Malayalam</option>
+          <option value="mr-IN">मराठी — Marathi</option>
+          <option value="bn-IN">বাংলা — Bengali</option>
+          <option value="gu-IN">ગુજરાતી — Gujarati</option>
+          <option value="pa-IN">ਪੰਜਾਬੀ — Punjabi</option>
+          <option value="or-IN">ଓଡ଼ିଆ — Odia</option>
+        </select>
+        <button id="tuneBtn">Tune Accuracy</button>
+        <button id="advancedBtn">Diagnostics</button>
+      </div>
+
+      <div id="advanced" class="drawer">
+        <div class="diaggrid">
+          <div class="diag"><span>Hands detected</span><b id="handsDiag">0</b></div>
+          <div class="diag"><span>Raw MediaPipe</span><b id="rawDiag">—</b></div>
+          <div class="diag"><span>Finger confidence</span><b id="fingerDiag">—</b></div>
+          <div class="diag"><span>Pointing</span><b id="pointDiag">—</b></div>
+          <div class="diag"><span>Wave motion</span><b id="waveDiag">—</b></div>
+          <div class="diag"><span>Tuning</span><b id="tuneDiag">Default</b></div>
+        </div>
+        <div class="note">Recognized set: wave, beckon, palm sweep, 8-way pointing, OK, pinch, call-me, horns, thumbs up/down, victory, I-love-you, fist, open palm/stop and finger-count cues. Only meaningful social cues trigger voice by default.</div>
+      </div>
+    </section>
+
+    <aside class="side">
+      <section class="card section">
+        <div class="section-label"><h3>Current interpretation</h3><span class="engine-badge">CONTEXT ENGINE</span></div>
+        <div class="current-wrap">
+          <div>
+            <div id="currentCue" class="current">—</div>
+            <div id="currentDetail" class="detail">Start the camera to begin.</div>
+          </div>
+          <div id="confidenceRing" class="conf-ring"><b id="confidence">0%</b><span>CONF</span></div>
+        </div>
+        <div class="context-meta">
+          <div class="meta"><span>Inference stage</span><b id="sideStage">WAITING</b></div>
+          <div class="meta"><span>Source</span><b id="currentSource" class="accent">—</b></div>
+        </div>
+        <div class="row"><span>Signal confidence</span><b id="confidenceText">0%</b></div>
+        <div class="bar"><i id="confidenceBar"></i></div>
+        <div class="voice"><span>Speech state machine</span><b id="voiceState">QUIET</b></div>
+      </section>
+
+      <section class="card section" style="flex:1">
+        <div class="section-label"><h3>Meaningful event stream</h3><span class="engine-badge">LIVE MEMORY</span></div>
+        <div id="eventLog" class="log"><div class="empty">No meaningful events yet.<br>ARGUS will log stable contextual cues here.</div></div>
+      </section>
+    </aside>
+  </main>
+
+  <div class="footerline"><span>ARGUS // Visual Social Translator // Prototype</span><span>Privacy design: <b>gesture context, not identity</b></span></div>
+</div>
+
+<script type="module">
+import {
+  GestureRecognizer,
+  FilesetResolver,
+  DrawingUtils
+} from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@latest/vision_bundle.mjs";
+
+const $ = id => document.getElementById(id);
+const video = $("video");
+const canvas = $("canvas");
+const ctx = canvas.getContext("2d");
+
+let model = null;
+let drawing = null;
+let stream = null;
+let running = false;
+let lastVideoTime = -1;
+let frameCounter = 0;
+let lastFpsTime = performance.now();
+let voiceOn = true;
+let speechPrimed = false;
+let latestResult = null;
+
+/* ---------- interface / boot ---------- */
+let bootValue=0;
+let bootMinimumDone=false;
+let bootModelDone=false;
+let lastUiCueKey="";
+
+function setMini(id,wrapId,text,on=false){
+  const el=$(id), wrap=$(wrapId);
+  if(el) el.textContent=text;
+  if(wrap) wrap.classList.toggle("on",!!on);
+}
+
+function setBoot(value,label){
+  bootValue=Math.max(bootValue,Math.min(100,value));
+  if($("bootProgress")) $("bootProgress").style.width=`${bootValue}%`;
+  if($("bootPercent")) $("bootPercent").textContent=`${String(Math.round(bootValue)).padStart(2,"0")}%`;
+  if(label && $("bootSub")) $("bootSub").textContent=label;
+}
+
+const bootTick=setInterval(()=>{
+  if(bootValue<88){
+    const step=bootValue<45 ? 4.5 : bootValue<72 ? 2.2 : .8;
+    setBoot(bootValue+step,bootValue<42?"Loading perception runtime":bootValue<72?"Calibrating visual pipeline":"Securing local session");
+  }
+},85);
+
+setTimeout(()=>{bootMinimumDone=true;finishBootIfReady();},1850);
+
+function finishBootIfReady(){
+  if(!bootMinimumDone || !bootModelDone) return;
+  clearInterval(bootTick);
+  setBoot(100,"ARGUS ready");
+  setTimeout(()=>$("bootOverlay")?.classList.add("done"),380);
+}
+
+function pulseCue(){
+  const el=$("cameraCue");
+  if(!el) return;
+  el.classList.remove("pulse");
+  void el.offsetWidth;
+  el.classList.add("pulse");
+}
+
+
+const D2 = (a,b) => Math.hypot(a.x-b.x, a.y-b.y);
+const D3 = (a,b) => Math.hypot(a.x-b.x, a.y-b.y, (a.z||0)-(b.z||0));
+const clamp = (x,a,b) => Math.max(a, Math.min(b,x));
+
+function angle3(a,b,c){
+  const ux=a.x-b.x, uy=a.y-b.y, uz=(a.z||0)-(b.z||0);
+  const vx=c.x-b.x, vy=c.y-b.y, vz=(c.z||0)-(b.z||0);
+  const dot=ux*vx+uy*vy+uz*vz;
+  const den=Math.hypot(ux,uy,uz)*Math.hypot(vx,vy,vz);
+  if(den < 1e-7) return 0;
+  return Math.acos(clamp(dot/den,-1,1))*180/Math.PI;
+}
+
+function makeCue(key,title,detail,speech,conf,stableMs,priority,social,source){
+  return {key,title,detail,speech,conf:clamp(conf,0,1),stableMs,priority,social,source};
+}
+
+/* ---------- multilingual voice output ---------- */
+
+const VOICE_LANGUAGES=new Set(["en-IN","hi-IN"]);
+function voiceSupportedForLanguage(lang=selectedLanguage){
+  return VOICE_LANGUAGES.has(lang);
+}
+
+const LANGUAGE_META={
+  "en-IN":{name:"ENGLISH",ready:"ARGUS ready."},
+  "hi-IN":{name:"HINDI",ready:"ARGUS तैयार है।"},
+  "kn-IN":{name:"KANNADA",ready:"ARGUS ಸಿದ್ಧವಾಗಿದೆ."},
+  "ta-IN":{name:"TAMIL",ready:"ARGUS தயாராக உள்ளது."},
+  "te-IN":{name:"TELUGU",ready:"ARGUS సిద్ధంగా ఉంది."},
+  "ml-IN":{name:"MALAYALAM",ready:"ARGUS തയ്യാറാണ്."},
+  "mr-IN":{name:"MARATHI",ready:"ARGUS तयार आहे."},
+  "bn-IN":{name:"BENGALI",ready:"ARGUS প্রস্তুত।"},
+  "gu-IN":{name:"GUJARATI",ready:"ARGUS તૈયાર છે."},
+  "pa-IN":{name:"PUNJABI",ready:"ARGUS ਤਿਆਰ ਹੈ।"},
+  "or-IN":{name:"ODIA",ready:"ARGUS ପ୍ରସ୍ତୁତ।"}
+};
+
+const DIR_WORDS={
+  "en-IN":{right:"right",left:"left",up:"up",down:"down","up-right":"up and to the right","up-left":"up and to the left","down-right":"down and to the right","down-left":"down and to the left"},
+  "hi-IN":{right:"दाईं ओर",left:"बाईं ओर",up:"ऊपर",down:"नीचे","up-right":"ऊपर दाईं ओर","up-left":"ऊपर बाईं ओर","down-right":"नीचे दाईं ओर","down-left":"नीचे बाईं ओर"},
+  "kn-IN":{right:"ಬಲಕ್ಕೆ",left:"ಎಡಕ್ಕೆ",up:"ಮೇಲಕ್ಕೆ",down:"ಕೆಳಕ್ಕೆ","up-right":"ಮೇಲಿನ ಬಲಕ್ಕೆ","up-left":"ಮೇಲಿನ ಎಡಕ್ಕೆ","down-right":"ಕೆಳಗಿನ ಬಲಕ್ಕೆ","down-left":"ಕೆಳಗಿನ ಎಡಕ್ಕೆ"},
+  "ta-IN":{right:"வலப்பக்கம்",left:"இடப்பக்கம்",up:"மேலே",down:"கீழே","up-right":"மேல் வலப்பக்கம்","up-left":"மேல் இடப்பக்கம்","down-right":"கீழ் வலப்பக்கம்","down-left":"கீழ் இடப்பக்கம்"},
+  "te-IN":{right:"కుడివైపు",left:"ఎడమవైపు",up:"పైకి",down:"కిందకి","up-right":"పై కుడివైపు","up-left":"పై ఎడమవైపు","down-right":"కింద కుడివైపు","down-left":"కింద ఎడమవైపు"},
+  "ml-IN":{right:"വലത്തേക്ക്",left:"ഇടത്തേക്ക്",up:"മുകളിലേക്ക്",down:"താഴേക്ക്","up-right":"മുകളിൽ വലത്തേക്ക്","up-left":"മുകളിൽ ഇടത്തേക്ക്","down-right":"താഴെ വലത്തേക്ക്","down-left":"താഴെ ഇടത്തേക്ക്"},
+  "mr-IN":{right:"उजवीकडे",left:"डावीकडे",up:"वर",down:"खाली","up-right":"वर उजवीकडे","up-left":"वर डावीकडे","down-right":"खाली उजवीकडे","down-left":"खाली डावीकडे"},
+  "bn-IN":{right:"ডান দিকে",left:"বাম দিকে",up:"উপরে",down:"নিচে","up-right":"উপরে ডান দিকে","up-left":"উপরে বাম দিকে","down-right":"নিচে ডান দিকে","down-left":"নিচে বাম দিকে"},
+  "gu-IN":{right:"જમણી તરફ",left:"ડાબી તરફ",up:"ઉપર",down:"નીચે","up-right":"ઉપર જમણી તરફ","up-left":"ઉપર ડાબી તરફ","down-right":"નીચે જમણી તરફ","down-left":"નીચે ડાબી તરફ"},
+  "pa-IN":{right:"ਸੱਜੇ ਪਾਸੇ",left:"ਖੱਬੇ ਪਾਸੇ",up:"ਉੱਪਰ",down:"ਹੇਠਾਂ","up-right":"ਉੱਪਰ ਸੱਜੇ ਪਾਸੇ","up-left":"ਉੱਪਰ ਖੱਬੇ ਪਾਸੇ","down-right":"ਹੇਠਾਂ ਸੱਜੇ ਪਾਸੇ","down-left":"ਹੇਠਾਂ ਖੱਬੇ ਪਾਸੇ"},
+  "or-IN":{right:"ଡାହାଣ ପଟେ",left:"ବାମ ପଟେ",up:"ଉପରକୁ",down:"ତଳକୁ","up-right":"ଉପର ଡାହାଣ ପଟେ","up-left":"ଉପର ବାମ ପଟେ","down-right":"ତଳ ଡାହାଣ ପଟେ","down-left":"ତଳ ବାମ ପଟେ"}
+};
+
+const SOCIAL_TEXT={
+  "en-IN":{wave:"Someone is waving to get your attention.",beckon:"Someone appears to be beckoning you to come closer.",ok:"Someone is signaling OK.","call-me":"Someone is making a call-me gesture.","thumb-up":"Someone is giving a thumbs up.","thumb-down":"Someone is giving a thumbs down.",ily:"An I love you hand sign is visible.","open-palm":"An open hand attention gesture is visible.",victory:"Two raised fingers are visible.",pinch:"A pinch gesture is visible.",horns:"A horns hand sign is visible.",fist:"A closed fist is visible.",three:"Three raised fingers are visible."},
+  "hi-IN":{wave:"कोई आपका ध्यान आकर्षित करने के लिए हाथ हिला रहा है।",beckon:"कोई आपको पास आने का इशारा कर रहा है।",ok:"कोई 'ठीक है' का इशारा कर रहा है।","call-me":"कोई 'मुझे कॉल करें' का इशारा कर रहा है।","thumb-up":"कोई अंगूठा ऊपर करके सहमति जता रहा है।","thumb-down":"कोई अंगूठा नीचे करके असहमति जता रहा है।",ily:"'आई लव यू' का हाथ का संकेत दिखाई दे रहा है।","open-palm":"एक खुली हथेली का ध्यान आकर्षित करने वाला इशारा दिखाई दे रहा है।",victory:"दो उंगलियाँ ऊपर उठी हुई दिखाई दे रही हैं।",pinch:"उंगलियों से पिंच करने का इशारा दिखाई दे रहा है।",horns:"हॉर्न्स वाला हाथ का संकेत दिखाई दे रहा है।",fist:"बंद मुट्ठी दिखाई दे रही है।",three:"तीन उंगलियाँ ऊपर उठी हुई दिखाई दे रही हैं।"},
+  "kn-IN":{wave:"ಯಾರೋ ನಿಮ್ಮ ಗಮನ ಸೆಳೆಯಲು ಕೈ ಬೀಸುತ್ತಿದ್ದಾರೆ.",beckon:"ಯಾರೋ ನಿಮ್ಮನ್ನು ಹತ್ತಿರ ಬರಲು ಕೈಸನ್ನೆ ಮಾಡುತ್ತಿದ್ದಾರೆ.",ok:"ಯಾರೋ ಓಕೆ ಎಂದು ಕೈಸನ್ನೆ ಮಾಡುತ್ತಿದ್ದಾರೆ.","call-me":"ಯಾರೋ ಕರೆ ಮಾಡಿ ಎಂಬ ಕೈಸನ್ನೆ ಮಾಡುತ್ತಿದ್ದಾರೆ.","thumb-up":"ಯಾರೋ ಥಮ್ಸ್ ಅಪ್ ಮೂಲಕ ಒಪ್ಪಿಗೆ ಸೂಚಿಸುತ್ತಿದ್ದಾರೆ.","thumb-down":"ಯಾರೋ ಥಮ್ಸ್ ಡೌನ್ ಮೂಲಕ ಅಸಮ್ಮತಿ ಸೂಚಿಸುತ್ತಿದ್ದಾರೆ.",ily:"ಐ ಲವ್ ಯು ಕೈಚಿಹ್ನೆ ಕಾಣುತ್ತಿದೆ.","open-palm":"ತೆರೆದ ಹಸ್ತದ ಗಮನ ಸೆಳೆಯುವ ಕೈಸನ್ನೆ ಕಾಣುತ್ತಿದೆ.",victory:"ಎರಡು ಬೆರಳುಗಳನ್ನು ಎತ್ತಿರುವುದು ಕಾಣುತ್ತಿದೆ.",pinch:"ಪಿಂಚ್ ಮಾಡುವ ಕೈಚಲನೆ ಕಾಣುತ್ತಿದೆ.",horns:"ಹಾರ್ನ್ಸ್ ಕೈಚಿಹ್ನೆ ಕಾಣುತ್ತಿದೆ.",fist:"ಮುಚ್ಚಿದ ಮುಷ್ಟಿ ಕಾಣುತ್ತಿದೆ.",three:"ಮೂರು ಬೆರಳುಗಳನ್ನು ಎತ್ತಿರುವುದು ಕಾಣುತ್ತಿದೆ."},
+  "ta-IN":{wave:"யாரோ உங்கள் கவனத்தை ஈர்க்க கையை அசைக்கிறார்.",beckon:"யாரோ உங்களை அருகில் வரும்படி சைகை செய்கிறார்.",ok:"யாரோ ஓகே என்று சைகை செய்கிறார்.","call-me":"யாரோ அழைக்கவும் என்ற கைச்சைகை செய்கிறார்.","thumb-up":"யாரோ தம்ப்ஸ் அப் காட்டுகிறார்.","thumb-down":"யாரோ தம்ப்ஸ் டவுன் காட்டுகிறார்.",ily:"ஐ லவ் யூ கைச்சைகை தெரிகிறது.","open-palm":"திறந்த கை கவன ஈர்ப்பு சைகை தெரிகிறது.",victory:"இரண்டு விரல்கள் உயர்த்தப்பட்டுள்ளன.",pinch:"பின்ச் கைச்சைகை தெரிகிறது.",horns:"ஹார்ன்ஸ் கைச்சைகை தெரிகிறது.",fist:"மூடிய முஷ்டி தெரிகிறது.",three:"மூன்று விரல்கள் உயர்த்தப்பட்டுள்ளன."},
+  "te-IN":{wave:"ఎవరో మీ దృష్టిని ఆకర్షించడానికి చేయి ఊపుతున్నారు.",beckon:"ఎవరో మిమ్మల్ని దగ్గరకు రావాలని సైగ చేస్తున్నారు.",ok:"ఎవరో ఓకే అని సైగ చేస్తున్నారు.","call-me":"ఎవరో కాల్ చేయమని చేతి సైగ చేస్తున్నారు.","thumb-up":"ఎవరో థంబ్స్ అప్ చూపిస్తున్నారు.","thumb-down":"ఎవరో థంబ్స్ డౌన్ చూపిస్తున్నారు.",ily:"ఐ లవ్ యూ చేతి సంకేతం కనిపిస్తోంది.","open-palm":"తెరిచిన అరచేతి దృష్టి ఆకర్షించే సంకేతం కనిపిస్తోంది.",victory:"రెండు వేళ్లు పైకి ఎత్తిన సంకేతం కనిపిస్తోంది.",pinch:"పించ్ చేతి సంకేతం కనిపిస్తోంది.",horns:"హార్న్స్ చేతి సంకేతం కనిపిస్తోంది.",fist:"మూసిన పిడికిలి కనిపిస్తోంది.",three:"మూడు వేళ్లు పైకి ఎత్తిన సంకేతం కనిపిస్తోంది."},
+  "ml-IN":{wave:"ആരോ നിങ്ങളുടെ ശ്രദ്ധ നേടാൻ കൈ വീശുന്നു.",beckon:"ആരോ നിങ്ങളോട് അടുത്തേക്ക് വരാൻ കൈസൂചന നൽകുന്നു.",ok:"ആരോ ഒക്കെ എന്ന് കൈസൂചന നൽകുന്നു.","call-me":"ആരോ വിളിക്കൂ എന്ന കൈസൂചന നൽകുന്നു.","thumb-up":"ആരോ തമ്പ്സ് അപ്പ് കാണിക്കുന്നു.","thumb-down":"ആരോ തമ്പ്സ് ഡൗൺ കാണിക്കുന്നു.",ily:"ഐ ലവ് യൂ കൈസൂചന കാണുന്നു.","open-palm":"തുറന്ന കൈയുടെ ശ്രദ്ധാകർഷണ സൂചന കാണുന്നു.",victory:"രണ്ട് വിരലുകൾ ഉയർത്തിയതായി കാണുന്നു.",pinch:"പിഞ്ച് കൈസൂചന കാണുന്നു.",horns:"ഹോൺസ് കൈസൂചന കാണുന്നു.",fist:"അടച്ച മുഷ്ടി കാണുന്നു.",three:"മൂന്ന് വിരലുകൾ ഉയർത്തിയതായി കാണുന്നു."},
+  "mr-IN":{wave:"कोणीतरी तुमचे लक्ष वेधण्यासाठी हात हलवत आहे.",beckon:"कोणीतरी तुम्हाला जवळ येण्याचा इशारा करत आहे.",ok:"कोणीतरी ठीक आहे असा इशारा करत आहे.","call-me":"कोणीतरी मला फोन करा असा हातवारा करत आहे.","thumb-up":"कोणीतरी अंगठा वर करून सहमती दर्शवत आहे.","thumb-down":"कोणीतरी अंगठा खाली करून असहमती दर्शवत आहे.",ily:"आय लव्ह यू हा हाताचा संकेत दिसत आहे.","open-palm":"उघड्या तळहाताचा लक्ष वेधणारा इशारा दिसत आहे.",victory:"दोन बोटे वर केलेली दिसत आहेत.",pinch:"पिंच करण्याचा हातवारा दिसत आहे.",horns:"हॉर्न्स हाताचा संकेत दिसत आहे.",fist:"बंद मुठ दिसत आहे.",three:"तीन बोटे वर केलेली दिसत आहेत."},
+  "bn-IN":{wave:"কেউ আপনার দৃষ্টি আকর্ষণ করতে হাত নাড়ছেন।",beckon:"কেউ আপনাকে কাছে আসতে ইশারা করছেন।",ok:"কেউ ঠিক আছে বলে ইশারা করছেন।","call-me":"কেউ ফোন করতে বলার হাতের ইশারা করছেন।","thumb-up":"কেউ থাম্বস আপ দেখাচ্ছেন।","thumb-down":"কেউ থাম্বস ডাউন দেখাচ্ছেন।",ily:"আই লাভ ইউ হাতের সংকেত দেখা যাচ্ছে।","open-palm":"খোলা হাতের মনোযোগ আকর্ষণের সংকেত দেখা যাচ্ছে।",victory:"দুটি আঙুল তোলা দেখা যাচ্ছে।",pinch:"পিঞ্চ করার হাতের ইশারা দেখা যাচ্ছে।",horns:"হর্নস হাতের সংকেত দেখা যাচ্ছে।",fist:"বন্ধ মুঠি দেখা যাচ্ছে।",three:"তিনটি আঙুল তোলা দেখা যাচ্ছে।"},
+  "gu-IN":{wave:"કોઈ તમારું ધ્યાન ખેંચવા માટે હાથ હલાવી રહ્યું છે.",beckon:"કોઈ તમને નજીક આવવા માટે ઈશારો કરી રહ્યું છે.",ok:"કોઈ ઓકે નો ઈશારો કરી રહ્યું છે.","call-me":"કોઈ ફોન કરો એવો હાથનો ઈશારો કરી રહ્યું છે.","thumb-up":"કોઈ થમ્બ્સ અપ બતાવી રહ્યું છે.","thumb-down":"કોઈ થમ્બ્સ ડાઉન બતાવી રહ્યું છે.",ily:"આઈ લવ યુ નો હાથનો સંકેત દેખાઈ રહ્યો છે.","open-palm":"ખુલ્લી હથેળીનો ધ્યાન ખેંચતો સંકેત દેખાઈ રહ્યો છે.",victory:"બે ઊંચી કરેલી આંગળીઓ દેખાઈ રહી છે.",pinch:"પિંચ કરવાની હાથની નિશાની દેખાઈ રહી છે.",horns:"હોર્ન્સ હાથની નિશાની દેખાઈ રહી છે.",fist:"બંધ મુઠ્ઠી દેખાઈ રહી છે.",three:"ત્રણ ઊંચી કરેલી આંગળીઓ દેખાઈ રહી છે."},
+  "pa-IN":{wave:"ਕੋਈ ਤੁਹਾਡਾ ਧਿਆਨ ਖਿੱਚਣ ਲਈ ਹੱਥ ਹਿਲਾ ਰਿਹਾ ਹੈ।",beckon:"ਕੋਈ ਤੁਹਾਨੂੰ ਨੇੜੇ ਆਉਣ ਦਾ ਇਸ਼ਾਰਾ ਕਰ ਰਿਹਾ ਹੈ।",ok:"ਕੋਈ ਓਕੇ ਦਾ ਇਸ਼ਾਰਾ ਕਰ ਰਿਹਾ ਹੈ।","call-me":"ਕੋਈ ਕਾਲ ਕਰੋ ਵਾਲਾ ਹੱਥ ਦਾ ਇਸ਼ਾਰਾ ਕਰ ਰਿਹਾ ਹੈ।","thumb-up":"ਕੋਈ ਥੰਬਜ਼ ਅੱਪ ਦਿਖਾ ਰਿਹਾ ਹੈ।","thumb-down":"ਕੋਈ ਥੰਬਜ਼ ਡਾਊਨ ਦਿਖਾ ਰਿਹਾ ਹੈ।",ily:"ਆਈ ਲਵ ਯੂ ਦਾ ਹੱਥ ਸੰਕੇਤ ਦਿਖਾਈ ਦੇ ਰਿਹਾ ਹੈ।","open-palm":"ਖੁੱਲ੍ਹੇ ਹੱਥ ਦਾ ਧਿਆਨ ਖਿੱਚਣ ਵਾਲਾ ਸੰਕੇਤ ਦਿਖਾਈ ਦੇ ਰਿਹਾ ਹੈ।",victory:"ਦੋ ਉੱਠੀਆਂ ਉਂਗਲਾਂ ਦਿਖਾਈ ਦੇ ਰਹੀਆਂ ਹਨ।",pinch:"ਪਿੰਚ ਵਾਲਾ ਹੱਥ ਦਾ ਇਸ਼ਾਰਾ ਦਿਖਾਈ ਦੇ ਰਿਹਾ ਹੈ।",horns:"ਹੌਰਨਜ਼ ਹੱਥ ਦਾ ਸੰਕੇਤ ਦਿਖਾਈ ਦੇ ਰਿਹਾ ਹੈ।",fist:"ਬੰਦ ਮੁੱਠੀ ਦਿਖਾਈ ਦੇ ਰਹੀ ਹੈ।",three:"ਤਿੰਨ ਉੱਠੀਆਂ ਉਂਗਲਾਂ ਦਿਖਾਈ ਦੇ ਰਹੀਆਂ ਹਨ।"},
+  "or-IN":{wave:"କେହି ଆପଣଙ୍କ ଧ୍ୟାନ ଆକର୍ଷଣ କରିବାକୁ ହାତ ହଲାଉଛନ୍ତି।",beckon:"କେହି ଆପଣଙ୍କୁ ନିକଟକୁ ଆସିବାକୁ ଇଙ୍ଗିତ କରୁଛନ୍ତି।",ok:"କେହି ଓକେ ବୋଲି ଇଙ୍ଗିତ କରୁଛନ୍ତି।","call-me":"କେହି ଫୋନ କରନ୍ତୁ ବୋଲି ହାତ ଇଙ୍ଗିତ କରୁଛନ୍ତି।","thumb-up":"କେହି ଥମ୍ସ ଅପ୍ ଦେଖାଉଛନ୍ତି।","thumb-down":"କେହି ଥମ୍ସ ଡାଉନ୍ ଦେଖାଉଛନ୍ତି।",ily:"ଆଇ ଲଭ୍ ୟୁ ହାତ ସଙ୍କେତ ଦେଖାଯାଉଛି।","open-palm":"ଖୋଲା ହାତର ଧ୍ୟାନ ଆକର୍ଷଣ ସଙ୍କେତ ଦେଖାଯାଉଛି।",victory:"ଦୁଇଟି ଆଙ୍ଗୁଠି ଉଠାଇଥିବା ଦେଖାଯାଉଛି।",pinch:"ପିଞ୍ଚ ହାତ ଇଙ୍ଗିତ ଦେଖାଯାଉଛି।",horns:"ହର୍ନ୍ସ ହାତ ସଙ୍କେତ ଦେଖାଯାଉଛି।",fist:"ବନ୍ଦ ମୁଠି ଦେଖାଯାଉଛି।",three:"ତିନୋଟି ଆଙ୍ଗୁଠି ଉଠାଇଥିବା ଦେଖାଯାଉଛି।"}
+};
+
+let selectedLanguage="en-IN";
+let availableVoices=[];
+let activeRemoteAudio=null;
+let activeUtterance=null;
+
+function refreshVoices(){
+  if("speechSynthesis" in window) availableVoices=speechSynthesis.getVoices()||[];
+}
+if("speechSynthesis" in window){
+  refreshVoices();
+  speechSynthesis.addEventListener?.("voiceschanged",refreshVoices);
+}
+
+// English and Hindi use browser speech voices; all other languages remain translated text-only.
+function stopActiveSpeech(){
+  if(activeRemoteAudio){
+    try{ activeRemoteAudio.pause(); activeRemoteAudio.currentTime=0; }catch{}
+    activeRemoteAudio.onended=null;
+    activeRemoteAudio.onerror=null;
+    activeRemoteAudio=null;
+  }
+  if("speechSynthesis" in window){
+    try{ speechSynthesis.cancel(); }catch{}
+  }
+  activeUtterance=null;
+}
+
+function localizedSpeech(c,lang=selectedLanguage){
+  if(!c) return "";
+  if(c.key?.startsWith("point-")){
+    const dir=c.key.slice(6), word=DIR_WORDS[lang]?.[dir]||DIR_WORDS["en-IN"][dir]||dir;
+    const templates={
+      "en-IN":`Someone is pointing ${word}.`,
+      "hi-IN":`कोई व्यक्ति ${word} इशारा कर रहा है।`,"kn-IN":`ಯಾರೋ ${word} ತೋರಿಸುತ್ತಿದ್ದಾರೆ.`,"ta-IN":`யாரோ ${word} சுட்டிக்காட்டுகிறார்.`,"te-IN":`ఎవరో ${word} చూపిస్తున్నారు.`,"ml-IN":`ആരോ ${word} ചൂണ്ടിക്കാണിക്കുന്നു.`,"mr-IN":`कोणीतरी ${word} बोट दाखवत आहे.`,"bn-IN":`কেউ ${word} ইশারা করছেন।`,"gu-IN":`કોઈ વ્યક્તિ ${word} ઇશારો કરી રહ્યું છે.`,"pa-IN":`ਕੋਈ ਵਿਅਕਤੀ ${word} ਵੱਲ ਇਸ਼ਾਰਾ ਕਰ ਰਿਹਾ ਹੈ।`,"or-IN":`କେହି ${word} ଇଙ୍ଗିତ କରୁଛନ୍ତି।`
+    };
+    return templates[lang]||c.speech;
+  }
+  if(c.key?.startsWith("sweep-")){
+    const dir=c.key.slice(6), word=DIR_WORDS[lang]?.[dir]||DIR_WORDS["en-IN"][dir]||dir;
+    const templates={
+      "en-IN":`Someone is motioning ${word}, as if indicating this way.`,
+      "hi-IN":`कोई ${word} जाने का इशारा कर रहा है।`,"kn-IN":`ಯಾರೋ ${word} ಹೋಗುವಂತೆ ಕೈಸನ್ನೆ ಮಾಡುತ್ತಿದ್ದಾರೆ.`,"ta-IN":`யாரோ ${word} செல்லும்படி சைகை செய்கிறார்.`,"te-IN":`ఎవరో ${word} వెళ్లమని సైగ చేస్తున్నారు.`,"ml-IN":`ആരോ ${word} പോകാൻ കൈസൂചന നൽകുന്നു.`,"mr-IN":`कोणीतरी ${word} जाण्याचा इशारा करत आहे.`,"bn-IN":`কেউ ${word} যাওয়ার ইশারা করছেন।`,"gu-IN":`કોઈ ${word} જવા માટે ઈશારો કરી રહ્યું છે.`,"pa-IN":`ਕੋਈ ${word} ਜਾਣ ਦਾ ਇਸ਼ਾਰਾ ਕਰ ਰਿਹਾ ਹੈ।`,"or-IN":`କେହି ${word} ଯିବାକୁ ଇଙ୍ଗିତ କରୁଛନ୍ତି।`
+    };
+    return templates[lang]||c.speech;
+  }
+  return SOCIAL_TEXT[lang]?.[c.key] || SOCIAL_TEXT["en-IN"]?.[c.key] || c.speech || "";
+}
+
+function preferredVoice(lang){
+  refreshVoices();
+  const exact=availableVoices.find(v=>v.lang?.toLowerCase()===lang.toLowerCase());
+  if(exact) return exact;
+  const base=lang.split("-")[0].toLowerCase();
+  return availableVoices.find(v=>v.lang?.toLowerCase().startsWith(base))||null;
+}
+
+function buildUtterance(text,lang=selectedLanguage){
+  const u=new SpeechSynthesisUtterance(text);
+  u.lang=lang;
+  const v=preferredVoice(lang);
+  if(v) u.voice=v;
+  u.rate=1.00;
+  u.pitch=1.0;
+  u.volume=1.0;
+  return u;
+}
+
+function bundledAudioUrl(lang,audioKey){
+  if(!audioKey) return "";
+  return `audio/${encodeURIComponent(lang)}/${encodeURIComponent(audioKey)}.mp3`;
+}
+
+function speakBundledVoice(lang,audioKey,onEnd,onError){
+  const src=bundledAudioUrl(lang,audioKey);
+  if(!src){ onError?.(); return; }
+
+  const audio=new Audio(src);
+  activeRemoteAudio=audio;
+  audio.preload="auto";
+  audio.volume=1.0;
+
+  audio.onended=()=>{
+    if(activeRemoteAudio===audio) activeRemoteAudio=null;
+    onEnd?.();
+  };
+  audio.onerror=()=>{
+    if(activeRemoteAudio===audio) activeRemoteAudio=null;
+    onError?.();
+  };
+
+  const playPromise=audio.play();
+  if(playPromise?.catch){
+    playPromise.catch(()=>audio.onerror?.());
+  }
+}
+
+function speakWithGuaranteedLanguage(text,lang,onEnd,onError,audioKey=null){
+  if(!text){ onEnd?.(); return; }
+
+  // Spoken guidance is intentionally limited to
+  // English and Hindi. Every other listed language still receives the full
+  // translated on-screen cue, but ARGUS stays silent rather than using a
+  // poor-quality synthetic voice.
+  if(!voiceSupportedForLanguage(lang)){
+    stopActiveSpeech();
+    onEnd?.();
+    return;
+  }
+
+  stopActiveSpeech();
+
+  if("speechSynthesis" in window){
+    try{
+      const u=buildUtterance(text,lang);
+      activeUtterance=u;
+      u.onend=()=>{ activeUtterance=null; onEnd?.(); };
+      u.onerror=()=>{ activeUtterance=null; onError?.(); };
+      speechSynthesis.speak(u);
+      return;
+    }catch{}
+  }
+  onError?.();
+}
+
+function speakBrowserLastResort(text,lang,onEnd,onError){
+  if("speechSynthesis" in window){
+    try{
+      const u=buildUtterance(text,lang);
+      activeUtterance=u;
+      u.onend=()=>{ activeUtterance=null; onEnd?.(); };
+      u.onerror=()=>{ activeUtterance=null; onError?.(); };
+      speechSynthesis.speak(u);
+      return;
+    }catch{}
+  }
+  onError?.();
+}
+
+function setSystem(text,on=false){
+  $("sysText").textContent=text;
+  $("dot").classList.toggle("on",on);
+  if($("engineMini")){
+    const healthy=/Ready|Live/i.test(text);
+    const failed=/failed|blocked/i.test(text);
+    setMini("engineMini","engineMiniWrap",failed?"ATTENTION":healthy?"ACTIVE":"BOOTING",healthy);
+  }
+}
+
+function showCue(c){
+  if(!c){
+    $("currentCue").textContent="—";
+    $("currentDetail").textContent="Watching for a clear social cue.";
+    $("confidence").textContent="0%";
+    if($("confidenceText")) $("confidenceText").textContent="0%";
+    $("confidenceBar").style.width="0%";
+    if($("confidenceRing")) $("confidenceRing").style.setProperty("--confidence","0deg");
+    if($("currentSource")) $("currentSource").textContent="—";
+    if($("sideStage")) $("sideStage").textContent="SCANNING";
+    $("cameraCue").innerHTML="<strong>SCANNING…</strong><span>Watching for a clear, user-relevant gesture.</span>";
+    $("stageHud").textContent="SCANNING";
+    lastUiCueKey="";
+    return;
+  }
+  const plain=c.title.replace(/[^\x00-\x7F]/g,"").trim();
+  const pct=Math.round(c.conf*100);
+  $("currentCue").textContent=plain;
+  $("currentDetail").textContent=c.detail;
+  $("confidence").textContent=`${pct}%`;
+  if($("confidenceText")) $("confidenceText").textContent=`${pct}%`;
+  $("confidenceBar").style.width=`${pct}%`;
+  if($("confidenceRing")) $("confidenceRing").style.setProperty("--confidence",`${pct*3.6}deg`);
+  if($("currentSource")) $("currentSource").textContent=(c.source||"fusion").toUpperCase();
+  if($("sideStage")) $("sideStage").textContent="INTERPRETING";
+  const spokenPreview=localizedSpeech(c);
+  const localLine=selectedLanguage!=="en-IN" && spokenPreview ? `<small class="local-line">${spokenPreview}</small>` : "";
+  $("cameraCue").innerHTML=`<strong>${c.title}</strong><span>${c.detail}</span>${localLine}`;
+  if(c.key!==lastUiCueKey){ pulseCue(); lastUiCueKey=c.key; }
+}
+
+function addEvent(c){
+  const log=$("eventLog");
+  if(log.querySelector(".empty")) log.innerHTML="";
+  const el=document.createElement("div");
+  el.className="event";
+  const time=new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit",second:"2-digit"});
+  el.innerHTML=`<b>${c.title}</b><p>${c.detail} • ${time}</p>`;
+  log.prepend(el);
+  while(log.children.length>7) log.removeChild(log.lastChild);
+}
+
+/* ---------- 3D finger state ---------- */
+
+function palmScale3(w){
+  return Math.max(.015, (D3(w[0],w[9]) + D3(w[5],w[17])) / 2);
+}
+
+function handState(w){
+  const scale=palmScale3(w);
+
+  const ang={
+    i1:angle3(w[5],w[6],w[7]), i2:angle3(w[6],w[7],w[8]),
+    m1:angle3(w[9],w[10],w[11]),m2:angle3(w[10],w[11],w[12]),
+    r1:angle3(w[13],w[14],w[15]),r2:angle3(w[14],w[15],w[16]),
+    p1:angle3(w[17],w[18],w[19]),p2:angle3(w[18],w[19],w[20])
+  };
+
+  const straight = (a,b) => {
+    const joint=Math.min(a,b);
+    return clamp((joint-105)/60,0,1);
+  };
+
+  const s={
+    i:straight(ang.i1,ang.i2),
+    m:straight(ang.m1,ang.m2),
+    r:straight(ang.r1,ang.r2),
+    p:straight(ang.p1,ang.p2)
+  };
+
+  return {
+    scale,
+    ang,
+    s,
+    thumbIndex:D3(w[4],w[8])/scale,
+    thumbMiddle:D3(w[4],w[12])/scale,
+    thumbSpread:D3(w[4],w[5])/scale,
+    thumbPinky:D3(w[4],w[20])/scale
+  };
+}
+
+/* ---------- tuning ---------- */
+
+const TUNE_KEY="argus_demo_tune_v1";
+let tune={
+  pointThreshold:.63,
+  waveSpan:.72,
+  wavePath:1.35,
+  waveOpen:.34
+};
+
+try{
+  const saved=JSON.parse(localStorage.getItem(TUNE_KEY)||"null");
+  if(saved) tune={...tune,...saved};
+}catch{}
+
+function saveTune(){
+  localStorage.setItem(TUNE_KEY,JSON.stringify(tune));
+  $("tuneDiag").textContent=`P ${tune.pointThreshold.toFixed(2)} • W ${tune.wavePath.toFixed(1)}x`;
+}
+
+saveTune();
+
+let tuneMode=false;
+let tuneStage=-1;
+let tuneStarted=0;
+let tuneSamples=[];
+let tuneWaveTrack=[];
+
+function openTune(){
+  $("tuneOverlay").classList.add("show");
+  tuneMode=false;
+  tuneStage=-1;
+  $("tuneInstruction").textContent="ARGUS can adapt pointing and waving thresholds to this camera and your hand.";
+  $("tuneCount").textContent="READY";
+  $("tuneBar").style.width="0%";
+  $("beginTune").style.display="";
+}
+
+function closeTune(){
+  $("tuneOverlay").classList.remove("show");
+  tuneMode=false;
+  tuneStage=-1;
+}
+
+function startTune(){
+  if(!running){
+    $("tuneInstruction").textContent="Start ARGUS first, then run accuracy tuning.";
+    return;
+  }
+  tuneMode=true;
+  tuneStage=0;
+  tuneSamples=[];
+  tuneWaveTrack=[];
+  tuneStarted=performance.now();
+  $("beginTune").style.display="none";
+  $("tuneInstruction").textContent="STEP 1/3 — Hold an OPEN PALM steady.";
+}
+
+function updateTune(result){
+  if(!tuneMode) return;
+  const now=performance.now();
+  const elapsed=now-tuneStarted;
+  const duration=tuneStage===2 ? 2600 : 1500;
+  $("tuneBar").style.width=`${clamp(elapsed/duration*100,0,100)}%`;
+  $("tuneCount").textContent=`${Math.max(0,Math.ceil((duration-elapsed)/100)/10).toFixed(1)}s`;
+
+  if(result.landmarks?.[0] && result.worldLandmarks?.[0]){
+    const lm=result.landmarks[0];
+    const w=result.worldLandmarks[0];
+    const st=handState(w);
+
+    if(tuneStage===0){
+      tuneSamples.push((st.s.i+st.s.m+st.s.r+st.s.p)/4);
+    }
+
+    if(tuneStage===1){
+      const point=pointMetrics(lm,w,st);
+      if(point) tuneSamples.push(point.score);
+    }
+
+    if(tuneStage===2){
+      const ps=Math.max(.025,D2(lm[5],lm[17]));
+      const x=(lm[0].x+lm[5].x+lm[9].x+lm[13].x+lm[17].x)/5;
+      const y=(lm[0].y+lm[5].y+lm[9].y+lm[13].y+lm[17].y)/5;
+      tuneWaveTrack.push({x,y,s:ps,t:now});
+    }
+  }
+
+  if(elapsed<duration) return;
+
+  if(tuneStage===0){
+    const avg=tuneSamples.length ? tuneSamples.reduce((a,b)=>a+b,0)/tuneSamples.length : .65;
+    tune.waveOpen=clamp(avg*.55,.28,.52);
+    tuneSamples=[];
+    tuneStage=1;
+    tuneStarted=now;
+    $("tuneInstruction").textContent="STEP 2/3 — Point clearly to your RIGHT.";
+    return;
+  }
+
+  if(tuneStage===1){
+    const avg=tuneSamples.length ? tuneSamples.reduce((a,b)=>a+b,0)/tuneSamples.length : .72;
+    tune.pointThreshold=clamp(avg*.84,.56,.72);
+    tuneSamples=[];
+    tuneStage=2;
+    tuneStarted=now;
+    $("tuneInstruction").textContent="STEP 3/3 — Wave naturally LEFT → RIGHT → LEFT.";
+    return;
+  }
+
+  if(tuneStage===2){
+    const metrics=motionMetrics(tuneWaveTrack);
+    if(metrics){
+      tune.waveSpan=clamp(metrics.span*.55,.55,.95);
+      tune.wavePath=clamp(metrics.pathX*.55,1.05,1.65);
+    }
+    saveTune();
+    tuneMode=false;
+    tuneStage=3;
+    $("tuneCount").textContent="DONE";
+    $("tuneBar").style.width="100%";
+    $("tuneInstruction").textContent="Accuracy tune saved. Close this and test normally.";
+    $("beginTune").style.display="";
+    $("beginTune").textContent="Tune Again";
+  }
+}
+
+/* ---------- pointing ---------- */
+
+function pointMetrics(lm,w,st){
+  const index=st.s.i;
+  const otherCurl=((1-st.s.m)+(1-st.s.r)+(1-st.s.p))/3;
+
+  const indexReach=clamp((D3(w[5],w[8])/st.scale-.55)/.75,0,1);
+  const wristAdv=clamp((D3(w[0],w[8])-D3(w[0],w[6]))/st.scale/.65,0,1);
+
+  const rawScore=.52*index + .31*otherCurl + .10*indexReach + .07*wristAdv;
+
+  const dx=-(lm[8].x-lm[5].x);
+  const dy=lm[8].y-lm[5].y;
+  const palmWidth=Math.max(.025,D2(lm[5],lm[17]));
+  const vectorMag=Math.hypot(dx,dy)/palmWidth;
+
+  if(vectorMag<.48) return null;
+
+  return {score:rawScore,dx,dy,vectorMag};
+}
+
+function direction8(dx,dy){
+  const deg=Math.atan2(dy,dx)*180/Math.PI;
+  const dirs=[
+    ["right",0],["down-right",45],["down",90],["down-left",135],
+    ["left",180],["up-left",-135],["up",-90],["up-right",-45]
+  ];
+  let best=dirs[0],err=999;
+  for(const d of dirs){
+    const e=Math.abs(((deg-d[1]+180)%360)-180);
+    if(e<err){err=e;best=d}
+  }
+  return {dir:best[0],deg,err};
+}
+
+
+function detectVictory(lm,w,st,raw,rawScore){
+  const s=st.s;
+
+  // A V-sign is INDEX + MIDDLE straight, with RING + PINKY curled.
+  // We deliberately check this BEFORE pointing so MediaPipe's Pointing_Up
+  // misclassification cannot steal the two-finger gesture.
+  const shapeScore =
+    .34*s.i +
+    .34*s.m +
+    .16*(1-s.r) +
+    .16*(1-s.p);
+
+  const palmWidth=Math.max(.025,D2(lm[5],lm[17]));
+  const tipSeparation=D2(lm[8],lm[12])/palmWidth;
+
+  // The two fingertips should be visibly separated. This rejects a single
+  // index finger whose middle finger is only partially extended.
+  const geometryGood =
+    s.i>.56 &&
+    s.m>.54 &&
+    s.r<.52 &&
+    s.p<.52 &&
+    tipSeparation>.32 &&
+    shapeScore>.63;
+
+  const modelGood = raw==="Victory" && rawScore>.30;
+
+  if(!(geometryGood || modelGood)) return null;
+
+  const confidence = clamp(
+    Math.max(
+      modelGood ? rawScore : 0,
+      .78 + (shapeScore-.63)*.45 + Math.min(tipSeparation,.9)*.08
+    ),
+    .79,.97
+  );
+
+  return makeCue(
+    "victory",
+    "✌ VICTORY / TWO FINGERS",
+    "Two raised fingers are visible.",
+    "",
+    confidence,
+    300,
+    7,
+    false,
+    geometryGood ? "two-finger geometry" : "MediaPipe"
+  );
+}
+
+function detectPoint(lm,w,st,raw){
+  const m=pointMetrics(lm,w,st);
+  if(!m) return null;
+
+  const modelBoost=raw==="Pointing_Up" ? .05 : 0;
+  const required=tune.pointThreshold-modelBoost;
+
+  if(m.score<required) return null;
+
+  const d=direction8(m.dx,m.dy);
+  $("pointDiag").textContent=`${d.dir} • ${d.deg.toFixed(0)}° • ${m.score.toFixed(2)}`;
+
+  return makeCue(
+    `point-${d.dir}`,
+    `👉 POINTING ${d.dir.toUpperCase()}`,
+    `Someone is indicating ${d.dir}.`,
+    `Someone is pointing ${d.dir}.`,
+    clamp(.76+(m.score-required)*.55+(1-d.err/45)*.05,.77,.96),
+    260,
+    6,
+    true,
+    "point"
+  );
+}
+
+/* ---------- motion ---------- */
+
+const tracks=new Map();
+
+function trackFor(key){
+  if(!tracks.has(key)){
+    tracks.set(key,{
+      palm:[],
+      indexAngles:[],
+      lastWave:0,
+      lastSweep:0,
+      lastBeckon:0
+    });
+  }
+  return tracks.get(key);
+}
+
+function trim(arr,now,ms){
+  while(arr.length && now-arr[0].t>ms) arr.shift();
+}
+
+function smoothPath(points){
+  if(!points.length) return [];
+  let sx=points[0].x, sy=points[0].y;
+  return points.map(p=>{
+    sx=sx*.58+p.x*.42;
+    sy=sy*.58+p.y*.42;
+    return {...p,x:sx,y:sy};
+  });
+}
+
+function motionMetrics(points){
+  if(points.length<6) return null;
+
+  const pts=smoothPath(points);
+  const widths=pts.map(p=>p.s).sort((a,b)=>a-b);
+  const palmWidth=Math.max(.025,widths[Math.floor(widths.length/2)] || .05);
+
+  let pathX=0,pathY=0;
+  let minX=Infinity,maxX=-Infinity;
+
+  for(let i=0;i<pts.length;i++){
+    minX=Math.min(minX,pts[i].x);
+    maxX=Math.max(maxX,pts[i].x);
+
+    if(i){
+      pathX+=Math.abs(pts[i].x-pts[i-1].x)/palmWidth;
+      pathY+=Math.abs(pts[i].y-pts[i-1].y)/palmWidth;
+    }
+  }
+
+  // Detect sustained horizontal direction runs rather than frame jitter.
+  // A natural LEFT → RIGHT → LEFT wave contains ONE direction reversal.
+  let runs=[];
+  let current=0;
+  let runDistance=0;
+
+  for(let i=2;i<pts.length;i++){
+    const dx=(pts[i].x-pts[i-2].x)/palmWidth;
+    const sign=Math.abs(dx)>.045 ? Math.sign(dx) : 0;
+
+    if(!sign) continue;
+
+    if(sign!==current){
+      if(current && runDistance>.16) runs.push(current);
+      current=sign;
+      runDistance=Math.abs(dx);
+    }else{
+      runDistance+=Math.abs(dx);
+    }
+  }
+
+  if(current && runDistance>.16) runs.push(current);
+
+  const compact=[];
+  for(const r of runs){
+    if(!compact.length || compact.at(-1)!==r) compact.push(r);
+  }
+
+  return {
+    pathX,
+    pathY,
+    span:(maxX-minX)/palmWidth,
+    turns:Math.max(0,compact.length-1),
+    netX:(pts.at(-1).x-pts[0].x)/palmWidth
+  };
+}
+
+function detectDynamic(lm,w,st,handKey,raw){
+  const now=performance.now();
+  const tr=trackFor(handKey);
+  const ps=Math.max(.025,D2(lm[5],lm[17]));
+  const palmX=(lm[0].x+lm[5].x+lm[9].x+lm[13].x+lm[17].x)/5;
+  const palmY=(lm[0].y+lm[5].y+lm[9].y+lm[13].y+lm[17].y)/5;
+
+  const openGeom=(st.s.i+st.s.m+st.s.r+st.s.p)/4;
+  const openScore=Math.max(openGeom, raw==="Open_Palm" ? .90 : 0, raw==="Victory" ? .52 : 0);
+
+  tr.palm.push({x:palmX,y:palmY,s:ps,o:openScore,t:now});
+  trim(tr.palm,now,1500);
+
+  tr.indexAngles.push({a:st.ang.i1,t:now});
+  trim(tr.indexAngles,now,1300);
+
+  const metrics=motionMetrics(tr.palm);
+
+  if(metrics){
+    const openFrac=tr.palm.filter(p=>p.o>=tune.waveOpen).length/tr.palm.length;
+    $("waveDiag").textContent=`span ${metrics.span.toFixed(1)}x • path ${metrics.pathX.toFixed(1)}x • turns ${metrics.turns}`;
+
+    // Natural waving only needs one genuine reversal:
+    // e.g. LEFT → RIGHT → LEFT.
+    // We also cap tuned thresholds so a bad calibration cannot make waving impossible.
+    const requiredSpan=Math.min(tune.waveSpan,.72);
+    const requiredPath=Math.min(tune.wavePath,1.25);
+
+    if(
+      metrics.span>=requiredSpan &&
+      metrics.pathX>=requiredPath &&
+      metrics.turns>=1 &&
+      metrics.pathX>metrics.pathY*.72 &&
+      openFrac>=.25 &&
+      now-tr.lastWave>1350
+    ){
+      tr.lastWave=now;
+      return makeCue(
+        "wave",
+        "👋 WAVING",
+        "Someone is waving to get your attention.",
+        "Someone is waving to get your attention.",
+        .96,
+        100,
+        7,
+        true,
+        "motion"
+      );
+    }
+
+    if(
+      metrics.turns<=1 &&
+      Math.abs(metrics.netX)>1.05 &&
+      metrics.pathX>1.45 &&
+      metrics.pathX>metrics.pathY*1.25 &&
+      openFrac>.45 &&
+      now-tr.lastSweep>1700
+    ){
+      tr.lastSweep=now;
+      const dir=metrics.netX<0 ? "right" : "left";
+      return makeCue(
+        `sweep-${dir}`,
+        `🫱 MOTIONING ${dir.toUpperCase()}`,
+        `An open-palm sweep is indicating ${dir}.`,
+        `Someone is motioning ${dir}, as if indicating this way.`,
+        .90,
+        160,
+        5,
+        true,
+        "motion"
+      );
+    }
+  }
+
+  const othersCurl=((1-st.s.m)+(1-st.s.r)+(1-st.s.p))/3;
+  if(othersCurl>.58 && tr.indexAngles.length>=8){
+    let seq=[];
+    for(const p of tr.indexAngles){
+      const state=p.a>148 ? 1 : p.a<108 ? -1 : 0;
+      if(state && (!seq.length || seq.at(-1)!==state)) seq.push(state);
+    }
+
+    if(seq.length>=5 && now-tr.lastBeckon>1900){
+      tr.lastBeckon=now;
+      return makeCue(
+        "beckon",
+        "🫴 BECKONING",
+        "Repeated index-finger curling suggests “come here.”",
+        "Someone appears to be beckoning you to come closer.",
+        .91,
+        120,
+        7,
+        true,
+        "motion"
+      );
+    }
+  }
+
+  return null;
+}
+
+/* ---------- static gestures ---------- */
+
+function detectStatic(lm,w,st,raw,rawScore){
+  const s=st.s;
+  const raised=[s.i,s.m,s.r,s.p].filter(v=>v>.62).length;
+
+  if(st.thumbIndex<.29 && s.m>.55 && s.r>.50 && s.p>.46){
+    return makeCue(
+      "ok","👌 OK / CONFIRMATION",
+      "Thumb and index form an OK sign.",
+      "Someone is signaling OK.",
+      .92,340,5,true,"geometry"
+    );
+  }
+
+  if(st.thumbIndex<.20){
+    return makeCue(
+      "pinch","🤏 PINCH",
+      "Thumb and index are pinched together.",
+      "",
+      .86,450,1,false,"geometry"
+    );
+  }
+
+  if(s.i<.42 && s.m<.42 && s.r<.42 && s.p>.60 && st.thumbSpread>.58){
+    return makeCue(
+      "call-me","🤙 CALL-ME GESTURE",
+      "Thumb and pinky are extended.",
+      "Someone is making a call-me gesture.",
+      .88,430,4,true,"geometry"
+    );
+  }
+
+  if(s.i>.64 && s.m<.42 && s.r<.42 && s.p>.58){
+    return makeCue(
+      "horns","🤘 HORNS SIGN",
+      "Index and pinky are extended.",
+      "",
+      .86,480,1,false,"geometry"
+    );
+  }
+
+  if(raw==="Thumb_Up" && rawScore>.43){
+    return makeCue(
+      "thumb-up","👍 THUMBS UP",
+      "Positive confirmation gesture.",
+      "Someone is giving a thumbs up.",
+      rawScore,330,5,true,"model"
+    );
+  }
+
+  if(raw==="Thumb_Down" && rawScore>.43){
+    return makeCue(
+      "thumb-down","👎 THUMBS DOWN",
+      "Negative confirmation gesture.",
+      "Someone is giving a thumbs down.",
+      rawScore,330,5,true,"model"
+    );
+  }
+
+
+  if(raw==="ILoveYou" && rawScore>.43){
+    return makeCue(
+      "ily","🤟 I-LOVE-YOU SIGN",
+      "Recognized hand sign.",
+      "An I love you hand sign is visible.",
+      rawScore,460,4,true,"model"
+    );
+  }
+
+  if(raw==="Closed_Fist" && rawScore>.44){
+    return makeCue(
+      "fist","✊ CLOSED FIST",
+      "A closed-fist hand shape is visible.",
+      "",
+      rawScore,520,1,false,"model"
+    );
+  }
+
+  if(raised>=4 || (raw==="Open_Palm" && rawScore>.42)){
+    return makeCue(
+      "open-palm","✋ OPEN PALM / STOP",
+      "Open hand visible. ARGUS is also watching for a wave.",
+      "An open hand attention gesture is visible.",
+      Math.max(rawScore,.80),1050,2,true,"hybrid"
+    );
+  }
+
+  if(s.i>.62 && s.m>.60 && s.r>.56 && s.p<.43){
+    return makeCue(
+      "three","3️⃣ THREE FINGERS",
+      "Three raised fingers are visible.",
+      "",
+      .83,550,1,false,"geometry"
+    );
+  }
+
+  return null;
+}
+
+/* ---------- fusion ---------- */
+
+function classify(result){
+  const count=result.landmarks?.length||0;
+  $("handsDiag").textContent=count;
+
+  if(!count){
+    $("rawDiag").textContent="—";
+    $("fingerDiag").textContent="—";
+    $("pointDiag").textContent="—";
+    $("waveDiag").textContent="—";
+    return null;
+  }
+
+  let candidates=[];
+
+  for(let i=0;i<count;i++){
+    const lm=result.landmarks[i];
+    const w=result.worldLandmarks?.[i] || lm;
+    const handed=result.handednesses?.[i]?.[0]?.categoryName || String(i);
+    const raw=result.gestures?.[i]?.[0]?.categoryName || "None";
+    const rawScore=result.gestures?.[i]?.[0]?.score || 0;
+    const st=handState(w);
+
+    $("rawDiag").textContent=`${raw} ${Math.round(rawScore*100)}%`;
+    $("fingerDiag").textContent=`I${st.s.i.toFixed(1)} M${st.s.m.toFixed(1)} R${st.s.r.toFixed(1)} P${st.s.p.toFixed(1)}`;
+
+    const dyn=detectDynamic(lm,w,st,handed,raw);
+    if(dyn) candidates.push(dyn);
+
+    // Two-finger geometry is evaluated before pointing so a V sign cannot
+    // be mistaken for Pointing Up.
+    const victory=detectVictory(lm,w,st,raw,rawScore);
+    if(victory) candidates.push(victory);
+
+    // Pointing: index extended, other fingers curled, direction snapped to 8 sectors.
+    const pt=detectPoint(lm,w,st,raw);
+    if(pt) candidates.push(pt);
+
+    const stat=detectStatic(lm,w,st,raw,rawScore);
+    if(stat) candidates.push(stat);
+  }
+
+  if(!candidates.length) return null;
+
+  candidates.sort((a,b)=>(b.priority-a.priority)||(b.conf-a.conf));
+  return candidates[0];
+}
+
+/* ---------- voice / event state ---------- */
+
+class EventManager{
+  constructor(){
+    this.candidate=null;
+    this.candidateSince=0;
+    this.active=null;
+    this.lastSeen=0;
+    this.speaking=false;
+    this.pending=null;
+    this.lastSpeechEnd=0;
+    this.minGap=100;
+    this.flushTimer=null;
+  }
+
+  observe(c){
+    const now=performance.now();
+
+    if(!c){
+      if(now-this.lastSeen>260){
+        if(this.active && now-this.lastSeen>850) this.active=null;
+        this.candidate=null;
+        this.candidateSince=0;
+        showCue(null);
+        if(!this.speaking) $("voiceState").textContent="QUIET";
+      }
+      return;
+    }
+
+    this.lastSeen=now;
+    showCue(c);
+
+    if(!this.candidate || this.candidate.key!==c.key){
+      this.candidate=c;
+      this.candidateSince=now;
+      $("stageHud").textContent="VERIFYING";
+      if($("sideStage")) $("sideStage").textContent="VERIFYING";
+    }else{
+      this.candidate=c;
+    }
+
+    if(now-this.candidateSince<c.stableMs) return;
+
+    $("stageHud").textContent="STABLE";
+    if($("sideStage")) $("sideStage").textContent="STABLE CUE";
+
+    if(!this.active || this.active.key!==c.key){
+      this.active=c;
+      addEvent(c);
+
+      if(voiceOn && voiceSupportedForLanguage() && localizedSpeech(c)){
+        this.queue(c);
+      }else if(voiceOn && !voiceSupportedForLanguage()){
+        $("voiceState").textContent="TEXT ONLY";
+      }
+    }
+  }
+
+  queue(c){
+    if(this.speaking){
+      if(!this.pending || c.priority>=this.pending.priority){
+        this.pending=c;
+      }
+      $("voiceState").textContent="NEXT CUE";
+      return;
+    }
+
+    this.pending=c;
+    this.flush();
+  }
+
+  flush(){
+    if(!voiceOn || this.speaking || !this.pending) return;
+
+    const delay=Math.max(0,this.minGap-(performance.now()-this.lastSpeechEnd));
+
+    if(delay>0){
+      $("voiceState").textContent="SMOOTHING";
+      clearTimeout(this.flushTimer);
+      this.flushTimer=setTimeout(()=>{this.flushTimer=null;this.flush();},delay);
+      return;
+    }
+
+    const c=this.pending;
+    this.pending=null;
+    this.speaking=true;
+    $("voiceState").textContent="SPEAKING";
+
+    speakWithGuaranteedLanguage(
+      localizedSpeech(c),
+      selectedLanguage,
+      ()=>this.finish(),
+      ()=>this.finish(),
+      c.key
+    );
+  }
+
+  finish(){
+    this.speaking=false;
+    this.lastSpeechEnd=performance.now();
+    $("voiceState").textContent=this.pending ? "NEXT CUE" : "QUIET";
+    if(this.pending) this.flush();
+  }
+
+  cancel(){
+    this.pending=null;
+    this.speaking=false;
+    clearTimeout(this.flushTimer);
+    this.flushTimer=null;
+    stopActiveSpeech();
+    $("voiceState").textContent="QUIET";
+  }
+}
+
+const manager=new EventManager();
+
+/* ---------- MediaPipe ---------- */
+
+async function loadModel(){
+  try{
+    const vision=await FilesetResolver.forVisionTasks(
+      "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@latest/wasm"
+    );
+
+    model=await GestureRecognizer.createFromOptions(vision,{
+      baseOptions:{
+        modelAssetPath:"https://storage.googleapis.com/mediapipe-tasks/gesture_recognizer/gesture_recognizer.task",
+        delegate:"GPU"
+      },
+      runningMode:"VIDEO",
+      numHands:2,
+      minHandDetectionConfidence:.40,
+      minHandPresenceConfidence:.40,
+      minTrackingConfidence:.43,
+      cannedGesturesClassifierOptions:{scoreThreshold:.34}
+    });
+
+    drawing=new DrawingUtils(ctx);
+    $("start").disabled=false;
+    setSystem("Ready");
+    setMini("engineMini","engineMiniWrap","ACTIVE",true);
+    setBoot(96,"Finalising context engine");
+    bootModelDone=true;
+    finishBootIfReady();
+    $("cameraCue").innerHTML="<strong>ARGUS READY</strong><span>Start the camera. Accuracy tuning is optional.</span>";
+  }catch(e){
+    console.error(e);
+    setSystem("Model failed");
+    setMini("engineMini","engineMiniWrap","MODEL ERROR",false);
+    setBoot(100,"Perception model unavailable");
+    bootModelDone=true; bootMinimumDone=true; finishBootIfReady();
+    $("cameraCue").innerHTML="<strong>MODEL FAILED</strong><span>Check internet access and reload.</span>";
+  }
+}
+
+async function enumerateCameras(){
+  try{
+    const cams=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==="videoinput");
+    const prev=$("camera").value;
+    $("camera").innerHTML='<option value="">Default camera</option>';
+
+    cams.forEach((d,i)=>{
+      const o=document.createElement("option");
+      o.value=d.deviceId;
+      o.textContent=d.label || `Camera ${i+1}`;
+      $("camera").appendChild(o);
+    });
+
+    if([...$("camera").options].some(o=>o.value===prev)){
+      $("camera").value=prev;
+    }
+  }catch{}
+}
+
+function stopCamera(resetUi=true){
+  running=false;
+  document.body.classList.remove("is-live");
+  setMini("cameraMini","cameraMiniWrap","STANDBY",false);
+  if(stream){
+    stream.getTracks().forEach(t=>t.stop());
+    stream=null;
+  }
+  video.srcObject=null;
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  manager.cancel();
+  if($("stop")) $("stop").disabled=true;
+  if(resetUi){
+    $("start").textContent="Start ARGUS";
+    setSystem("Ready");
+    showCue(null);
+    $("currentDetail").textContent="Start the camera to begin.";
+    $("cameraCue").innerHTML="<strong>CAMERA OFF</strong><span>ARGUS perception is standing by.</span>";
+    if($("sideStage")) $("sideStage").textContent="WAITING";
+  }
+}
+
+async function startCamera(){
+  if(!model) return;
+
+  try{
+    stopCamera(false);
+
+    const id=$("camera").value;
+    const constraints={
+      audio:false,
+      video:id
+        ? {deviceId:{exact:id},width:{ideal:1280},height:{ideal:720}}
+        : {facingMode:"user",width:{ideal:1280},height:{ideal:720}}
+    };
+
+    stream=await navigator.mediaDevices.getUserMedia(constraints);
+    video.srcObject=stream;
+    await video.play();
+
+    running=true;
+    document.body.classList.add("is-live");
+    $("start").textContent="Restart Camera";
+    if($("stop")) $("stop").disabled=false;
+    setMini("cameraMini","cameraMiniWrap","LIVE",true);
+    setSystem("Live",true);
+    await enumerateCameras();
+
+    if(!speechPrimed){
+      if(voiceOn && voiceSupportedForLanguage()){
+        speakWithGuaranteedLanguage(
+          LANGUAGE_META[selectedLanguage]?.ready||"ARGUS ready.",
+          selectedLanguage,
+          ()=>{},
+          ()=>{},
+          "ready"
+        );
+      }else if(voiceOn){
+        $("voiceState").textContent="TEXT ONLY";
+        setMini("voiceMini","voiceMiniWrap","TEXT ONLY",false);
+      }
+      speechPrimed=true;
+    }
+
+    render();
+  }catch(e){
+    console.error(e);
+    setSystem("Camera blocked");
+    setMini("cameraMini","cameraMiniWrap","BLOCKED",false);
+    if($("stop")) $("stop").disabled=true;
+    $("cameraCue").innerHTML="<strong>CAMERA UNAVAILABLE</strong><span>Allow camera permission or select another camera.</span>";
+  }
+}
+
+function render(){
+  if(!running) return;
+
+  if(video.readyState>=2 && video.currentTime!==lastVideoTime){
+    lastVideoTime=video.currentTime;
+
+    try{
+      const result=model.recognizeForVideo(video,performance.now());
+      latestResult=result;
+
+      canvas.width=video.videoWidth || 1280;
+      canvas.height=video.videoHeight || 720;
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+
+      if(result.landmarks?.length){
+        for(const lm of result.landmarks){
+          drawing.drawConnectors(
+            lm,
+            GestureRecognizer.HAND_CONNECTIONS,
+            {color:"#69e5c2",lineWidth:4}
+          );
+          drawing.drawLandmarks(
+            lm,
+            {color:"#f5f7fb",lineWidth:2,radius:4}
+          );
+        }
+      }
+
+      if(tuneMode){
+        updateTune(result);
+      }else{
+        manager.observe(classify(result));
+      }
+    }catch(e){
+      console.error(e);
+    }
+  }
+
+  frameCounter++;
+  const now=performance.now();
+  if(now-lastFpsTime>1000){
+    $("fps").textContent=`${frameCounter} FPS`;
+    frameCounter=0;
+    lastFpsTime=now;
+  }
+
+  requestAnimationFrame(render);
+}
+
+/* ---------- controls ---------- */
+
+$("start").addEventListener("click",startCamera);
+$("stop").addEventListener("click",()=>stopCamera(true));
+
+$("camera").addEventListener("change",()=>{
+  if(running) startCamera();
+});
+
+$("language").addEventListener("change",()=>{
+  selectedLanguage=$("language").value;
+  const meta=LANGUAGE_META[selectedLanguage]||LANGUAGE_META["en-IN"];
+  if($("langMini")) $("langMini").textContent=meta.name;
+  setMini("langMini","langMiniWrap",meta.name,true);
+  if(manager.active) showCue(manager.active);
+
+  // English and Hindi provide spoken guidance. All other languages deliberately
+  // remain available as translated on-screen guidance only.
+  manager.cancel();
+  if(voiceOn && voiceSupportedForLanguage()){
+    $("voiceState").textContent="SPEAKING";
+    speakWithGuaranteedLanguage(
+      meta.ready||"ARGUS ready.",
+      selectedLanguage,
+      ()=>{$("voiceState").textContent="QUIET";},
+      ()=>{$("voiceState").textContent="QUIET";},
+      "ready"
+    );
+    setMini("voiceMini","voiceMiniWrap","ENABLED",true);
+  }else if(voiceOn){
+    $("voiceState").textContent="TEXT ONLY";
+    setMini("voiceMini","voiceMiniWrap","TEXT ONLY",false);
+  }
+});
+
+$("voice").addEventListener("click",()=>{
+  voiceOn=!voiceOn;
+  $("voice").textContent=`Voice ${voiceOn?"ON":"OFF"}`;
+  if(!voiceOn){
+    setMini("voiceMini","voiceMiniWrap","MUTED",false);
+    manager.cancel();
+  }else if(voiceSupportedForLanguage()){
+    setMini("voiceMini","voiceMiniWrap","ENABLED",true);
+    $("voiceState").textContent="QUIET";
+  }else{
+    setMini("voiceMini","voiceMiniWrap","TEXT ONLY",false);
+    $("voiceState").textContent="TEXT ONLY";
+  }
+});
+
+$("advancedBtn").addEventListener("click",()=>{
+  $("advanced").classList.toggle("show");
+});
+
+$("tuneBtn").addEventListener("click",openTune);
+$("cancelTune").addEventListener("click",closeTune);
+$("beginTune").addEventListener("click",startTune);
+
+window.addEventListener("beforeunload",()=>{
+  stopCamera();
+  manager.cancel();
+});
+
+setMini("engineMini","engineMiniWrap","BOOTING",false);
+setMini("cameraMini","cameraMiniWrap","STANDBY",false);
+setMini("voiceMini","voiceMiniWrap","ENABLED",true);
+setMini("langMini","langMiniWrap","ENGLISH",true);
+setBoot(8,"Loading perception runtime");
+await enumerateCameras();
+loadModel();
+</script>
+</body>
+</html>
