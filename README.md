@@ -13,7 +13,7 @@ ARGUS watches through an ordinary webcam, recognises the silent gestures people 
 
 ## Challenge track
 
-**Track 1: AI & Smart Automation.** ARGUS uses AI to solve an everyday challenge. It automates something a blind or low-vision person currently depends on others for: noticing and interpreting the gestures people make at them.
+**Problem Statement 3: Healthcare Technology.** ARGUS is assistive technology that improves accessibility for people living with vision impairment. It gives blind and low-vision users independent access to the non-verbal half of everyday communication, so they no longer have to depend on someone else to tell them who is waving, pointing or calling them over. That gap is linked to social isolation, especially in older adults.
 
 | Guideline | How ARGUS meets it |
 | --- | --- |
